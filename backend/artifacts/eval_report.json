@@ -1,0 +1,183 @@
+{
+  "total_samples": 3000,
+  "overall": {
+    "tool_selection_acc": 98.0,
+    "exact_call_acc": 97.73,
+    "syntax_validity": 99.24,
+    "answer_acc": 97.5
+  },
+  "by_category": {
+    "calc": {
+      "count": 503,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 100.0,
+      "answer_acc": 100.0
+    },
+    "compound_interest": {
+      "count": 437,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 100.0,
+      "answer_acc": 98.63
+    },
+    "lookup_price": {
+      "count": 444,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 100.0,
+      "answer_acc": 100.0
+    },
+    "multi_step": {
+      "count": 455,
+      "tool_selection_acc": 86.81,
+      "exact_call_acc": 86.81,
+      "answer_acc": 86.59
+    },
+    "no_tool": {
+      "count": 352,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 100.0,
+      "answer_acc": 100.0
+    },
+    "pct_change": {
+      "count": 443,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 100.0,
+      "answer_acc": 100.0
+    },
+    "stats": {
+      "count": 366,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 97.81,
+      "answer_acc": 97.81
+    }
+  },
+  "sample_failures": [
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did Bitcoin change relative to 106089.56?",
+      "expected_calls": [
+        "lookup_price(BTC)",
+        "pct_change(106089.56, 91450.00)"
+      ],
+      "predicted_calls": [
+        "pct_change(106089.56)"
+      ],
+      "expected_answer": "Compared to $106089.56, BTC at $91450.00 changed by -13.80%.",
+      "predicted_answer": "The percentage change from 106089.56 to $1069 is -1089.56%."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did ETH change relative to 2176.25?",
+      "expected_calls": [
+        "lookup_price(ETH)",
+        "pct_change(2176.25, 3180.00)"
+      ],
+      "predicted_calls": [
+        "pct_change(2176.25, 2)"
+      ],
+      "expected_answer": "Compared to $2176.25, ETH at $3180.00 changed by 46.12%.",
+      "predicted_answer": "The percentage change from 2176 is -99.91%."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did Walmart change relative to 74.81?",
+      "expected_calls": [
+        "lookup_price(WMT)",
+        "pct_change(74.81, 86.40)"
+      ],
+      "predicted_calls": [
+        "pct_change(WMT, 74.81)"
+      ],
+      "expected_answer": "Compared to $74.81, WMT at $86.40 changed by 15.49%.",
+      "predicted_answer": "The percentage change from 74.81 to 74.81%."
+    },
+    {
+      "category": "stats",
+      "prompt": "Compute the central tendency and standard deviation for 188, 3, 36, 9, 1.",
+      "expected_calls": [
+        "stats(188, 3, 36, 9, 1)"
+      ],
+      "predicted_calls": [
+        "stats(188, 3, 3, 36, 9, 1)"
+      ],
+      "expected_answer": "For [188, 3, 36, 9, 1], the statistics are mean=47.40, median=9.00, std=71.41.",
+      "predicted_answer": "For [188, 3, 3, 36, 9, 1], the statistics are mean=40.00, median=6.00, std=67.26."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did NFLX change relative to 524.07?",
+      "expected_calls": [
+        "lookup_price(NFLX)",
+        "pct_change(524.07, 760.00)"
+      ],
+      "predicted_calls": [
+        "pct_change(524.07, 524)"
+      ],
+      "expected_answer": "Compared to $524.07, NFLX at $760.00 changed by 45.02%.",
+      "predicted_answer": "The percentage change from 524.07 to 524 is -0.01%."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did Walmart change relative to 92.38?",
+      "expected_calls": [
+        "lookup_price(WMT)",
+        "pct_change(92.38, 86.40)"
+      ],
+      "predicted_calls": [
+        "pct_change(WMT, 92.38)"
+      ],
+      "expected_answer": "Compared to $92.38, WMT at $86.40 changed by -6.47%.",
+      "predicted_answer": "The percentage change from 92.38 to 92.38%."
+    },
+    {
+      "category": "stats",
+      "prompt": "Compute the central tendency and standard deviation for 234, 82, 8, 83, 223.",
+      "expected_calls": [
+        "stats(234, 82, 8, 83, 223)"
+      ],
+      "predicted_calls": [
+        "stats(234, 82, 8, 8, 83, 223)"
+      ],
+      "expected_answer": "For [234, 82, 8, 83, 223], the statistics are mean=126.00, median=83.00, std=88.07.",
+      "predicted_answer": "For [234, 82, 8, 83, 223], the statistics are mean=106.33, median=82.50, std=91.64."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did Netflix change relative to 641.37?",
+      "expected_calls": [
+        "lookup_price(NFLX)",
+        "pct_change(641.37, 760.00)"
+      ],
+      "predicted_calls": [
+        "pct_change(641.37, 641)"
+      ],
+      "expected_answer": "Compared to $641.37, NFLX at $760.00 changed by 18.50%.",
+      "predicted_answer": "The percentage change from 641 is -0.06%."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did Intel change relative to 26.15?",
+      "expected_calls": [
+        "lookup_price(INTC)",
+        "pct_change(26.15, 24.60)"
+      ],
+      "predicted_calls": [
+        "pct_change(INTC)"
+      ],
+      "expected_answer": "Compared to $26.15, INTC at $24.60 changed by -5.93%.",
+      "predicted_answer": "The percentage change from 26 is -8."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "How much percent did ETH change relative to 3468.32?",
+      "expected_calls": [
+        "lookup_price(ETH)",
+        "pct_change(3468.32, 3180.00)"
+      ],
+      "predicted_calls": [
+        "pct_change(3468.32)"
+      ],
+      "expected_answer": "Compared to $3468.32, ETH at $3180.00 changed by -8.31%.",
+      "predicted_answer": "Compared to $3468.32, MSFT<ans>Compared to $3468.32 changed by -34.32%."
+    }
+  ]
+}

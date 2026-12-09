@@ -1,0 +1,169 @@
+{
+  "total_samples": 3000,
+  "overall": {
+    "tool_selection_acc": 77.83,
+    "exact_call_acc": 71.37,
+    "syntax_validity": 94.49,
+    "answer_acc": 77.47
+  },
+  "by_category": {
+    "calc": {
+      "count": 547,
+      "tool_selection_acc": 82.63,
+      "exact_call_acc": 79.16,
+      "answer_acc": 74.41
+    },
+    "compound_interest": {
+      "count": 538,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 98.14,
+      "answer_acc": 84.94
+    },
+    "lookup_price": {
+      "count": 380,
+      "tool_selection_acc": 10.0,
+      "exact_call_acc": 10.0,
+      "answer_acc": 100.0
+    },
+    "multi_step": {
+      "count": 485,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 96.29,
+      "answer_acc": 86.6
+    },
+    "no_tool": {
+      "count": 258,
+      "tool_selection_acc": 13.57,
+      "exact_call_acc": 13.57,
+      "answer_acc": 13.57
+    },
+    "pct_change": {
+      "count": 453,
+      "tool_selection_acc": 98.9,
+      "exact_call_acc": 90.73,
+      "answer_acc": 90.95
+    },
+    "stats": {
+      "count": 339,
+      "tool_selection_acc": 100.0,
+      "exact_call_acc": 67.55,
+      "answer_acc": 62.83
+    }
+  },
+  "sample_failures": [
+    {
+      "category": "no_tool",
+      "prompt": "Explain the rules of basketball.",
+      "expected_calls": [],
+      "predicted_calls": [
+        "lookup_price(BTC)"
+      ],
+      "expected_answer": "I do not have a tool to answer that question.",
+      "predicted_answer": "The current price of BTC is $91450.00."
+    },
+    {
+      "category": "compound_interest",
+      "prompt": "If 2382 compounds yearly at 5.6% for 6 years, how much do I end up with?",
+      "expected_calls": [
+        "compound_interest(2382, 5.6, 6)"
+      ],
+      "predicted_calls": [
+        "compound_interest(2382, 5.6, 6)"
+      ],
+      "expected_answer": "After 6 years at 5.6%, 2382 will grow to 3303.13.",
+      "predicted_answer": "After 6 years at 5.6%, 2382 will grow to 3033.13."
+    },
+    {
+      "category": "stats",
+      "prompt": "Compute the central tendency and standard deviation for 136, 10, 87, 167, 129, 16.",
+      "expected_calls": [
+        "stats(136, 10, 87, 167, 129, 16)"
+      ],
+      "predicted_calls": [
+        "stats(136, 1087, 167, 167, 129, 16)"
+      ],
+      "expected_answer": "For [136, 10, 87, 167, 129, 16], the statistics are mean=90.83, median=108.00, std=59.79.",
+      "predicted_answer": "For [136, 107, 167, 167, 129, 162], the statistics are mean=283.67, median=11.50, std=3."
+    },
+    {
+      "category": "no_tool",
+      "prompt": "Give me travel tips for visiting Dubai.",
+      "expected_calls": [],
+      "predicted_calls": [
+        ""
+      ],
+      "expected_answer": "I do not have a tool to answer that question.",
+      "predicted_answer": "I do not have a tool to answer that question, 3)</call><obs>Invalid call syntax: </obs><ans>I do not have a tool to 35."
+    },
+    {
+      "category": "stats",
+      "prompt": "Compute the central tendency and standard deviation for 2, 5, 162.",
+      "expected_calls": [
+        "stats(2, 5, 162)"
+      ],
+      "predicted_calls": [
+        "stats(2, 5, 162)"
+      ],
+      "expected_answer": "For [2, 5, 162], the statistics are mean=56.33, median=5.00, std=74.73.",
+      "predicted_answer": "For [25, 162], the statistics are mean=56.33, median=55.00, std=74.73."
+    },
+    {
+      "category": "no_tool",
+      "prompt": "Explain the rules of basketball.",
+      "expected_calls": [],
+      "predicted_calls": [
+        "lookup_price(BTC)"
+      ],
+      "expected_answer": "I do not have a tool to answer that question.",
+      "predicted_answer": "The current price of BTC is $91450.00."
+    },
+    {
+      "category": "calc",
+      "prompt": "Run a quick calculation for (13 - 103) * 12",
+      "expected_calls": [
+        "calc((13 - 103) * 12)"
+      ],
+      "predicted_calls": [
+        "compound_interest(1333, 103, 12)"
+      ],
+      "expected_answer": "The result of (13 - 103) * 12 is -1080.",
+      "predicted_answer": "After 12 years at 103.3%, 1333 will grow to 6528036.96."
+    },
+    {
+      "category": "no_tool",
+      "prompt": "Give me travel tips for visiting Lahore.",
+      "expected_calls": [],
+      "predicted_calls": [
+        ""
+      ],
+      "expected_answer": "I do not have a tool to answer that question.",
+      "predicted_answer": "I do not have a tool to answer that question, 3)</call><obs>Invalid call syntax: </obs><ans>I do not have a tool to 35."
+    },
+    {
+      "category": "calc",
+      "prompt": "Run a quick calculation for 237 * 185",
+      "expected_calls": [
+        "calc(237 * 185)"
+      ],
+      "predicted_calls": [
+        "calc(237 * 185)"
+      ],
+      "expected_answer": "The result of 237 * 185 is 43845.",
+      "predicted_answer": "The result of 237 * 185 is 4385."
+    },
+    {
+      "category": "multi_step",
+      "prompt": "What will 23 shares of JPMorgan cost in total?",
+      "expected_calls": [
+        "lookup_price(JPM)",
+        "calc(23 * 236.90)"
+      ],
+      "predicted_calls": [
+        "lookup_price(JPM)",
+        "calc(23 * 236.90)"
+      ],
+      "expected_answer": "23 shares of JPM at $236.90 each would cost $5448.70.",
+      "predicted_answer": "23 shares of JPM at $236.90 each would cost $548.7."
+    }
+  ]
+}

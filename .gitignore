@@ -1,0 +1,20 @@
+# Secrets
+.env
+backend/.env
+frontend/.env.local
+
+# Python & Environments
+.venv/
+__pycache__/
+*.pyc
+
+# Large ML Artifacts & Raw Data
+backend/artifacts/*.pt
+backend/artifacts/v1_baseline/*.pt
+backend/data/*.jsonl
+backend/data/raw/
+backend/data/processed/
+
+# Next.js
+frontend/node_modules/
+frontend/.next/

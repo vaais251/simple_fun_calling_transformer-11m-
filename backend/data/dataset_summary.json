@@ -1,0 +1,61 @@
+{
+  "special_tokens": [
+    "<pad>",
+    "<usr>",
+    "<call>",
+    "</call>",
+    "<obs>",
+    "</obs>",
+    "<ans>",
+    "</ans>",
+    "<eos>"
+  ],
+  "tools": [
+    "calc",
+    "compound_interest",
+    "pct_change",
+    "lookup_price",
+    "stats"
+  ],
+  "splits": {
+    "train": {
+      "total": 30000,
+      "by_category": {
+        "calc": 5390,
+        "compound_interest": 5021,
+        "lookup_price": 3866,
+        "multi_step": 4533,
+        "no_tool": 2682,
+        "pct_change": 4839,
+        "stats": 3669
+      },
+      "max_char_length": 288
+    },
+    "val": {
+      "total": 3000,
+      "by_category": {
+        "calc": 549,
+        "compound_interest": 512,
+        "lookup_price": 423,
+        "multi_step": 442,
+        "no_tool": 269,
+        "pct_change": 456,
+        "stats": 349
+      },
+      "max_char_length": 276
+    },
+    "test": {
+      "total": 3000,
+      "by_category": {
+        "calc": 547,
+        "compound_interest": 538,
+        "lookup_price": 380,
+        "multi_step": 485,
+        "no_tool": 258,
+        "pct_change": 453,
+        "stats": 339
+      },
+      "max_char_length": 289
+    }
+  }
+}
