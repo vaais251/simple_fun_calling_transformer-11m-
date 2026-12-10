@@ -20,6 +20,7 @@ import {
 import { AttentionHeatmap } from "@/components/AttentionHeatmap";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/Loader";
+import { TokenProbabilityVisualizer } from "@/components/TokenProbabilityVisualizer";
 import { TraceStepper } from "@/components/TraceStepper";
 import { useApi } from "@/hooks/useApi";
 import { API_BASE_URL, useRequireAuth } from "@/hooks/useAuth";
@@ -201,11 +202,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 pb-8">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+        <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
           Protected Workspace (CSR)
         </span>
-        <h1 className="mt-1 text-3xl font-bold text-white">Live FinAgent Inference Studio</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="mt-1 text-3xl font-bold text-slate-900">Live FinAgent Inference Studio</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Run prompts through your from-scratch Transformer, inspect causal attention heads, and
           manage saved MongoDB traces.
         </p>
@@ -215,7 +216,7 @@ export default function DashboardPage() {
         title="Run Tool-Calling Prompt"
         subtitle="Switch freely between Tera (11M) and Luna (3M) to compare accuracy, speed, and attention heads."
         action={
-          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
             {MODEL_LIST.map((m) => {
               const active = selectedModel === m.version;
               return (
@@ -225,8 +226,8 @@ export default function DashboardPage() {
                   onClick={() => setSelectedModel(m.version)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? "bg-emerald-500 text-slate-950 shadow-sm"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "text-slate-600 hover:bg-white hover:text-slate-900"
                   }`}
                 >
                   {m.name}
@@ -243,7 +244,7 @@ export default function DashboardPage() {
                 key={chip.label}
                 type="button"
                 onClick={() => setPrompt(chip.prompt)}
-                className="rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800"
               >
                 {chip.label}
               </button>
@@ -256,12 +257,12 @@ export default function DashboardPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="e.g., What will 15 shares of Apple cost in total?"
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25"
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
             />
             <button
               type="submit"
               disabled={predicting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {predicting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -272,19 +273,19 @@ export default function DashboardPage() {
             </button>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
             <input
               type="checkbox"
               checked={returnAttn}
               onChange={(e) => setReturnAttn(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-950 accent-emerald-500"
+              className="h-4 w-4 rounded border-slate-300 accent-emerald-600"
             />
-            <Eye className="h-3.5 w-3.5 text-emerald-400" />
+            <Eye className="h-3.5 w-3.5 text-emerald-600" />
             Extract last-layer causal self-attention weights (all heads)
           </label>
 
           {predictError && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/35 px-4 py-2.5 text-xs font-medium text-rose-200">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
               {predictError}
             </div>
           )}
@@ -293,19 +294,36 @@ export default function DashboardPage() {
 
       {latestResult && (
         <div className="space-y-6">
+          {latestResult.prompt_tokens && latestResult.token_trace && (
+            <Card
+              title="Next-Token Probability Animator (Top 5)"
+              subtitle="Pause anytime or adjust speed to watch the next 5 token probabilities at each step."
+            >
+              <TokenProbabilityVisualizer
+                promptTokens={latestResult.prompt_tokens}
+                tokenTrace={latestResult.token_trace}
+                modelVersion={latestResult.model_version}
+                architecture={latestResult.architecture}
+                finalAnswer={latestResult.final_answer}
+                confidence={latestResult.confidence}
+                autoPlay={true}
+              />
+            </Card>
+          )}
+
           <Card
             title="Live Execution Trace"
             subtitle="Step-by-step autoregressive generation paused at </call> for deterministic Python execution."
           >
             <TraceStepper result={latestResult} />
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/75 px-4 py-3">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
               <div>
-                <p className="text-xs font-semibold text-slate-200">
+                <p className="text-xs font-semibold text-slate-800">
                   Grade {getModelDisplayName(latestResult.model_version)}&apos;s answer for the Live
                   Leaderboard
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   Marking True increases this model&apos;s live ranking; marking False decreases it.
                 </p>
               </div>
@@ -316,8 +334,8 @@ export default function DashboardPage() {
                   onClick={() => handleVerdict(latestResult.id, "true")}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     latestResult.user_verdict === "true"
-                      ? "border-emerald-400 bg-emerald-500 text-slate-950"
-                      : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -329,8 +347,8 @@ export default function DashboardPage() {
                   onClick={() => handleVerdict(latestResult.id, "false")}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     latestResult.user_verdict === "false"
-                      ? "border-rose-400 bg-rose-500 text-white"
-                      : "border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                      ? "border-rose-600 bg-rose-600 text-white"
+                      : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
                   }`}
                 >
                   <XCircle className="h-3.5 w-3.5" />
@@ -339,7 +357,7 @@ export default function DashboardPage() {
                 {latestResult.user_verdict && (
                   <Link
                     href="/leaderboard"
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
                   >
                     <Trophy className="h-3.5 w-3.5" />
                     See Rank
@@ -367,21 +385,21 @@ export default function DashboardPage() {
         title="Saved Prediction History (MongoDB CRUD)"
         subtitle="Filter by tool category, bookmark important runs, annotate notes, or delete records."
         action={
-          <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-xs text-slate-300">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-700">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
             {history.length} saved
           </span>
         }
       >
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search prompts, answers, or notes..."
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/80 py-2 pl-9 pr-3 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -389,7 +407,7 @@ export default function DashboardPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter by category"
-            className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 outline-none focus:border-emerald-500"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
           >
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -403,8 +421,8 @@ export default function DashboardPage() {
             onClick={() => setBookmarkedOnly((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
               bookmarkedOnly
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                : "border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700"
+                ? "border-amber-300 bg-amber-50 text-amber-800"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
             <Bookmark className="h-3.5 w-3.5" />
@@ -426,32 +444,32 @@ export default function DashboardPage() {
             {history.map((rec) => (
               <div
                 key={rec.id}
-                className="rounded-xl border border-slate-800/90 bg-slate-950/60 p-4 transition hover:border-slate-700"
+                className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition hover:border-slate-300 hover:bg-white"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
                         {rec.predicted_category}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-mono text-[11px] text-slate-500">
                         {getModelDisplayName(rec.model_version)} · {(rec.confidence * 100).toFixed(1)}% conf ·{" "}
                         {rec.latency_ms}ms
                       </span>
                       {rec.ood_flag && (
-                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                           OOD
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-white">{rec.prompt}</p>
-                    <p className="text-xs text-emerald-200">{rec.final_answer}</p>
+                    <p className="text-sm font-medium text-slate-900">{rec.prompt}</p>
+                    <p className="text-xs font-medium text-emerald-700">{rec.final_answer}</p>
                     {rec.steps.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {rec.steps.map((s, idx) => (
                           <code
                             key={`${rec.id}-step-${idx}`}
-                            className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-cyan-300"
+                            className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[11px] text-sky-800"
                           >
                             {s.call} → {s.obs}
                           </code>
@@ -468,8 +486,8 @@ export default function DashboardPage() {
                       title="Mark True (Correct)"
                       className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
                         rec.user_verdict === "true"
-                          ? "border-emerald-400 bg-emerald-500 text-slate-950"
-                          : "border-slate-800 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-300"
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-emerald-400 hover:text-emerald-700"
                       }`}
                     >
                       <CheckCircle2 className="h-3 w-3" />
@@ -482,8 +500,8 @@ export default function DashboardPage() {
                       title="Mark False (Wrong)"
                       className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
                         rec.user_verdict === "false"
-                          ? "border-rose-400 bg-rose-500 text-white"
-                          : "border-slate-800 bg-slate-900 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+                          ? "border-rose-600 bg-rose-600 text-white"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-rose-400 hover:text-rose-700"
                       }`}
                     >
                       <XCircle className="h-3 w-3" />
@@ -495,8 +513,8 @@ export default function DashboardPage() {
                       title="Toggle bookmark"
                       className={`rounded-lg border p-1.5 transition ${
                         rec.bookmarked
-                          ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                          : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                          ? "border-amber-300 bg-amber-50 text-amber-600"
+                          : "border-slate-200 bg-white text-slate-500 hover:text-slate-900"
                       }`}
                     >
                       <Bookmark className="h-3.5 w-3.5" />
@@ -508,7 +526,7 @@ export default function DashboardPage() {
                         setEditNote(rec.note || "");
                       }}
                       title="Edit note"
-                      className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 transition hover:text-white"
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:text-slate-900"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                     </button>
@@ -516,7 +534,7 @@ export default function DashboardPage() {
                       type="button"
                       onClick={() => handleDelete(rec.id)}
                       title="Delete record"
-                      className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 transition hover:border-rose-500/50 hover:text-rose-400"
+                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:border-rose-300 hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -524,32 +542,32 @@ export default function DashboardPage() {
                 </div>
 
                 {editingId === rec.id ? (
-                  <div className="mt-3 flex items-center gap-2 border-t border-slate-800/80 pt-3">
+                  <div className="mt-3 flex items-center gap-2 border-t border-slate-200 pt-3">
                     <input
                       type="text"
                       value={editNote}
                       onChange={(e) => setEditNote(e.target.value)}
                       placeholder="Add an engineering note..."
-                      className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-emerald-400"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-500"
                     />
                     <button
                       type="button"
                       onClick={() => handleSaveNote(rec.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white"
                     >
                       <Check className="h-3.5 w-3.5" /> Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ) : rec.note ? (
-                  <p className="mt-2.5 border-t border-slate-800/70 pt-2 text-xs text-slate-400">
-                    <span className="font-semibold text-slate-300">Note:</span> {rec.note}
+                  <p className="mt-2.5 border-t border-slate-200 pt-2 text-xs text-slate-600">
+                    <span className="font-semibold text-slate-800">Note:</span> {rec.note}
                   </p>
                 ) : null}
               </div>

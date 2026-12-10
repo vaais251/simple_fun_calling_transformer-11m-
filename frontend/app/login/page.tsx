@@ -65,7 +65,7 @@ export default function LoginPage() {
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {formError && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
               {formError}
             </div>
           )}
@@ -93,7 +93,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -104,8 +104,8 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-400 space-y-2">
-          <p className="font-semibold text-slate-300">Demo Credentials (Quick Fill)</p>
+        <div className="mt-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+          <p className="font-semibold text-slate-700">Demo Credentials (Quick Fill)</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -114,9 +114,9 @@ export default function LoginPage() {
                 setPassword("Demo@12345");
                 setFieldErrors({});
               }}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-left text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-left text-slate-700 transition hover:border-emerald-400 hover:text-slate-900"
             >
-              User: <span className="font-mono text-emerald-300">demo@finagent.local</span>
+              User: <span className="font-mono text-emerald-700">demo@finagent.local</span>
             </button>
             <button
               type="button"
@@ -125,16 +125,16 @@ export default function LoginPage() {
                 setPassword("Admin@12345");
                 setFieldErrors({});
               }}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-left text-slate-300 transition hover:border-amber-500/50 hover:text-white"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-left text-slate-700 transition hover:border-amber-400 hover:text-slate-900"
             >
-              Admin: <span className="font-mono text-amber-300">admin@finagent.local</span>
+              Admin: <span className="font-mono text-amber-700">admin@finagent.local</span>
             </button>
           </div>
         </div>
 
-        <p className="mt-4 text-center text-xs text-slate-400">
+        <p className="mt-4 text-center text-xs text-slate-500">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-semibold text-emerald-400 hover:text-emerald-300">
+          <Link href="/register" className="font-semibold text-emerald-700 hover:text-emerald-800">
             Create one
           </Link>
         </p>

@@ -38,6 +38,7 @@ from schemas import (
     RoleUpdateRequest,
     TokenResponse,
     UserOut,
+    VisualizeResponse,
 )
 
 BACKEND_DIR = Path(__file__).resolve().parent
@@ -281,6 +282,20 @@ def get_leaderboard():
     }
 
 
+@app.post("/api/visualize", response_model=VisualizeResponse)
+def visualize_next_tokens(payload: PredictRequest):
+    """Public read-only inference returning step-by-step top-5 token probabilities
+    and logits for the GPT-2 style autoregressive visualizer (does not write to DB)."""
+    result = model_service.predict(
+        payload.prompt,
+        return_attn=payload.return_attn,
+        return_token_trace=True,
+        top_k=5,
+        version=payload.model_version,
+    )
+    return result
+
+
 @app.post("/api/auth/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_user(payload: RegisterRequest):
     email_norm = payload.email.strip().lower()
@@ -336,6 +351,8 @@ def run_prediction(
     result = model_service.predict(
         payload.prompt,
         return_attn=payload.return_attn,
+        return_token_trace=payload.return_token_trace,
+        top_k=5,
         version=payload.model_version,
     )
     now = datetime.now(timezone.utc).isoformat()

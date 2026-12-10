@@ -31,7 +31,7 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-medium text-slate-400">Attention Head:</span>
+          <span className="mr-1 text-xs font-medium text-slate-500">Attention Head:</span>
           {Array.from({ length: nHeads }).map((_, idx) => (
             <button
               key={idx}
@@ -39,8 +39,8 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
               onClick={() => setSelectedHead(idx)}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 safeHead === idx
-                  ? "bg-emerald-500 text-slate-950"
-                  : "border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500"
+                  ? "bg-emerald-600 text-white"
+                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
               }`}
             >
               Head {idx}
@@ -48,13 +48,13 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
           ))}
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 font-mono text-xs text-slate-300">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700">
           {hovered ? (
             <span>
-              Query <strong className="text-emerald-300">{formatToken(visibleTokens[hovered.q])}</strong>
+              Query <strong className="text-emerald-700">{formatToken(visibleTokens[hovered.q])}</strong>
               {" -> "}
-              Key <strong className="text-cyan-300">{formatToken(visibleTokens[hovered.k])}</strong>:{" "}
-              <strong className="text-white">{(hovered.w * 100).toFixed(1)}%</strong>
+              Key <strong className="text-sky-700">{formatToken(visibleTokens[hovered.k])}</strong>:{" "}
+              <strong className="text-slate-900">{(hovered.w * 100).toFixed(1)}%</strong>
             </span>
           ) : (
             <span className="text-slate-500">Hover any lower-triangular cell to inspect weight</span>
@@ -68,14 +68,14 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60 p-3">
         <svg width={svgWidth} height={svgHeight} className="block select-none">
           {visibleTokens.map((tok, kIdx) => (
             <text
               key={`col-${kIdx}`}
               x={labelWidth + kIdx * cellSize + cellSize / 2}
               y={topPadding - 8}
-              fill="#94a3b8"
+              fill="#475569"
               fontSize="10"
               fontFamily="monospace"
               textAnchor="start"
@@ -92,7 +92,7 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
                 <text
                   x={labelWidth - 8}
                   y={topPadding + qIdx * cellSize + cellSize * 0.72}
-                  fill="#cbd5e1"
+                  fill="#334155"
                   fontSize="10"
                   fontFamily="monospace"
                   textAnchor="end"
@@ -102,7 +102,7 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
                 {visibleTokens.map((_, kIdx) => {
                   const isMasked = kIdx > qIdx;
                   const weight = isMasked ? 0 : row[kIdx] ?? 0;
-                  const alpha = isMasked ? 0.04 : Math.min(1, 0.08 + Math.pow(weight, 0.65) * 0.92);
+                  const alpha = isMasked ? 1 : Math.min(1, 0.08 + Math.pow(weight, 0.65) * 0.92);
                   return (
                     <rect
                       key={`cell-${qIdx}-${kIdx}`}
@@ -111,10 +111,10 @@ export function AttentionHeatmap({ tokens, attentionMatrix }: AttentionHeatmapPr
                       width={cellSize - 1.5}
                       height={cellSize - 1.5}
                       rx={2}
-                      fill={isMasked ? "#1e293b" : `rgba(16, 185, 129, ${alpha.toFixed(3)})`}
+                      fill={isMasked ? "#e2e8f0" : `rgba(5, 150, 105, ${alpha.toFixed(3)})`}
                       stroke={
                         hovered && hovered.q === qIdx && hovered.k === kIdx
-                          ? "#f8fafc"
+                          ? "#0f172a"
                           : "transparent"
                       }
                       strokeWidth={1.2}

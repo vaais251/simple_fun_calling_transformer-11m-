@@ -121,14 +121,14 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-8 pb-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-600">
             <Shield className="h-3.5 w-3.5" />
             Admin Control Plane (RBAC Protected)
           </span>
-          <h1 className="mt-1 text-3xl font-bold text-white">System &amp; Model Administration</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="mt-1 text-3xl font-bold text-slate-900">System &amp; Model Administration</h1>
+          <p className="mt-1 text-sm text-slate-600">
             Hot-swap live Transformer checkpoints, manage user roles, and audit global inference
             logs.
           </p>
@@ -137,7 +137,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={loadAll}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-400 hover:text-slate-900"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh Data
@@ -155,7 +155,7 @@ export default function AdminPage() {
             subtitle="Switch the active PyTorch checkpoint in memory with zero server restart."
             action={
               health && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-700">
                   <Cpu className="h-3.5 w-3.5" />
                   Active: {getModelDisplayName(health.active_model)} ({(health.param_count / 1e6).toFixed(2)}M ·{" "}
                   {health.device})
@@ -165,8 +165,8 @@ export default function AdminPage() {
           >
             <div className="space-y-4">
               {swapBanner && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/35 px-4 py-2.5 text-xs font-medium text-emerald-200">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   {swapBanner}
                 </div>
               )}
@@ -180,30 +180,30 @@ export default function AdminPage() {
                       key={item.version}
                       className={`flex flex-col justify-between rounded-xl border p-4 ${
                         isActive
-                          ? "border-emerald-500/50 bg-emerald-950/20"
-                          : "border-slate-800 bg-slate-950/70"
+                          ? "border-emerald-300 bg-emerald-50/50"
+                          : "border-slate-200 bg-slate-50/60"
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-sm font-bold text-white">{item.fullLabel}</h3>
+                          <h3 className="text-sm font-bold text-slate-900">{item.fullLabel}</h3>
                           {isActive && (
-                            <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                               DEFAULT
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 font-mono text-[11px] text-slate-400">
+                        <p className="mt-1 font-mono text-[11px] text-slate-500">
                           {item.arch} · {item.params} params · {item.accuracy} unseen acc
                         </p>
-                        <p className="mt-1.5 text-xs text-slate-400">{item.description}</p>
+                        <p className="mt-1.5 text-xs text-slate-600">{item.description}</p>
                       </div>
 
                       <button
                         type="button"
                         disabled={isActive || switchingVersion !== null}
                         onClick={() => handleHotSwap(item.version)}
-                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         {isActive ? "Currently Default" : `Set Default to ${item.name}`}
@@ -225,22 +225,22 @@ export default function AdminPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                       <th className="py-2.5 pr-4">Email</th>
                       <th className="py-2.5 pr-4">Role</th>
                       <th className="py-2.5 pr-4">Created</th>
                       <th className="py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-slate-100">
                     {users.map((u) => {
                       const isSelf = u.id === user.id;
                       return (
                         <tr key={u.id}>
-                          <td className="py-3 pr-4 font-medium text-slate-100">
+                          <td className="py-3 pr-4 font-medium text-slate-900">
                             {u.email}{" "}
                             {isSelf && (
-                              <span className="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                              <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                                 YOU
                               </span>
                             )}
@@ -249,14 +249,14 @@ export default function AdminPage() {
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 u.role === "admin"
-                                  ? "bg-amber-500/15 text-amber-300"
-                                  : "bg-slate-800 text-slate-300"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-slate-100 text-slate-700"
                               }`}
                             >
                               {u.role}
                             </span>
                           </td>
-                          <td className="py-3 pr-4 font-mono text-xs text-slate-400">
+                          <td className="py-3 pr-4 font-mono text-xs text-slate-500">
                             {u.created_at.slice(0, 19).replace("T", " ")}
                           </td>
                           <td className="py-3 text-right">
@@ -265,7 +265,7 @@ export default function AdminPage() {
                                 type="button"
                                 disabled={isSelf}
                                 onClick={() => handleRoleToggle(u)}
-                                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 {u.role === "admin" ? "Demote to User" : "Promote to Admin"}
                               </button>
@@ -274,7 +274,7 @@ export default function AdminPage() {
                                 disabled={isSelf}
                                 onClick={() => handleDeleteUser(u)}
                                 title="Delete user"
-                                className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 transition hover:border-rose-500/50 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:border-rose-300 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -299,13 +299,13 @@ export default function AdminPage() {
                 value={logEmail}
                 onChange={(e) => setLogEmail(e.target.value)}
                 placeholder="Filter by user email..."
-                className="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-emerald-500"
+                className="min-w-[200px] flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500"
               />
               <select
                 value={logCategory}
                 onChange={(e) => setLogCategory(e.target.value)}
                 aria-label="Filter logs by category"
-                className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 outline-none focus:border-emerald-500"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -324,7 +324,7 @@ export default function AdminPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 uppercase tracking-wider text-slate-400">
+                    <tr className="border-b border-slate-200 uppercase tracking-wider text-slate-500">
                       <th className="py-2.5 pr-3">User</th>
                       <th className="py-2.5 pr-3">Model</th>
                       <th className="py-2.5 pr-3">Category</th>
@@ -333,23 +333,23 @@ export default function AdminPage() {
                       <th className="py-2.5">Latency</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-slate-100">
                     {logs.map((entry) => (
-                      <tr key={entry.id} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 pr-3 text-slate-300">{entry.user_email}</td>
-                        <td className="py-2.5 pr-3 font-mono text-emerald-300">
+                      <tr key={entry.id} className="hover:bg-slate-50">
+                        <td className="py-2.5 pr-3 text-slate-700">{entry.user_email}</td>
+                        <td className="py-2.5 pr-3 font-mono font-medium text-emerald-700">
                           {getModelDisplayName(entry.model_version)}
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-cyan-300">
+                        <td className="py-2.5 pr-3 font-mono text-sky-700">
                           {entry.predicted_category}
                         </td>
-                        <td className="max-w-xs truncate py-2.5 pr-3 text-slate-200">
+                        <td className="max-w-xs truncate py-2.5 pr-3 text-slate-900">
                           {entry.prompt}
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-slate-300">
+                        <td className="py-2.5 pr-3 font-mono text-slate-700">
                           {(entry.confidence * 100).toFixed(1)}%
                         </td>
-                        <td className="py-2.5 font-mono text-slate-400">{entry.latency_ms}ms</td>
+                        <td className="py-2.5 font-mono text-slate-500">{entry.latency_ms}ms</td>
                       </tr>
                     ))}
                   </tbody>

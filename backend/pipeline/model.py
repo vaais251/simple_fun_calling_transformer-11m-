@@ -14,7 +14,7 @@ import joblib
 import torch
 import torch.nn.functional as F
 
-from dataset import ANS_ID, CALL_ID, END_CALL_ID, EOS_ID
+from dataset import ANS_ID, CALL_ID, END_ANS_ID, END_CALL_ID, EOS_ID
 from model import MiniTransformerLM
 from pipeline.features import (
     CATEGORIES,
@@ -30,6 +30,27 @@ ARTIFACTS_DIR = BACKEND_DIR / "artifacts"
 
 _ANS_PATTERN = re.compile(r"<ans>(.*?)</ans>", re.DOTALL)
 _TOOL_NAME_PATTERN = re.compile(r"^\s*([a-z_]+)\s*\(")
+_SPECIAL_TAG_SET = {
+    "<pad>",
+    "<unk>",
+    "<usr>",
+    "<call>",
+    "</call>",
+    "<obs>",
+    "</obs>",
+    "<ans>",
+    "</ans>",
+    "<eos>",
+}
+
+
+def _decode_single_token(tokenizer, tid: int) -> Tuple[str, str]:
+    """Return (raw_bpe_token, human_readable_display) for a single token ID."""
+    raw = tokenizer.id_to_token(tid) or ""
+    if raw in _SPECIAL_TAG_SET:
+        return raw, raw
+    decoded = tokenizer.decode([tid], skip_special_tokens=False)
+    return raw, decoded if decoded else raw
 
 MODEL_REGISTRY: Dict[str, Dict[str, object]] = {
     "v2_11.5M": {
@@ -161,30 +182,101 @@ class ModelService:
         token_ids: List[int],
         stop_ids: Tuple[int, ...] = (END_CALL_ID, EOS_ID),
         max_new_tokens: int = 96,
-    ) -> Tuple[List[int], List[float]]:
+        tokenizer=None,
+        collect_trace: bool = False,
+        top_k: int = 5,
+        step_offset: int = 0,
+        initial_segment: str = "other",
+    ) -> Tuple[List[int], List[float], List[dict], str]:
         ids = list(token_ids)
         probs: List[float] = []
+        trace_steps: List[dict] = []
+        current_segment = initial_segment
 
         for _ in range(max_new_tokens):
             if len(ids) >= model.max_seq_len:
                 break
             x = torch.tensor([ids], dtype=torch.long, device=self.device)
             logits, _, _ = model(x)
-            step_probs = F.softmax(logits[0, -1, :], dim=-1)
+            step_logits = logits[0, -1, :]
+            step_probs = F.softmax(step_logits, dim=-1)
             max_prob, next_tok = torch.max(step_probs, dim=-1)
             next_id = int(next_tok.item())
+
+            if next_id == CALL_ID:
+                step_segment = "call"
+                current_segment = "call"
+            elif next_id == END_CALL_ID:
+                step_segment = "call"
+                current_segment = "other"
+            elif next_id == ANS_ID:
+                step_segment = "ans"
+                current_segment = "ans"
+            elif next_id == END_ANS_ID:
+                step_segment = "ans"
+                current_segment = "other"
+            elif next_id == EOS_ID:
+                step_segment = "eos"
+                current_segment = "other"
+            else:
+                step_segment = current_segment
+
+            if collect_trace and tokenizer is not None:
+                k = min(top_k, int(step_probs.shape[-1]))
+                top_probs, top_ids = torch.topk(step_probs, k=k)
+                entropy = float(
+                    -(step_probs * torch.log2(step_probs.clamp(min=1e-12))).sum().item()
+                )
+                top_candidates = []
+                top_sum = 0.0
+                for rank_idx in range(k):
+                    cand_id = int(top_ids[rank_idx].item())
+                    cand_prob = float(top_probs[rank_idx].item())
+                    cand_logit = float(step_logits[cand_id].item())
+                    raw_tok, disp_tok = _decode_single_token(tokenizer, cand_id)
+                    top_sum += cand_prob
+                    top_candidates.append(
+                        {
+                            "rank": rank_idx + 1,
+                            "token_id": cand_id,
+                            "token": raw_tok,
+                            "display": disp_tok,
+                            "prob": round(cand_prob, 6),
+                            "logit": round(cand_logit, 3),
+                            "selected": cand_id == next_id,
+                        }
+                    )
+                chosen_raw, chosen_disp = _decode_single_token(tokenizer, next_id)
+                trace_steps.append(
+                    {
+                        "step_index": step_offset + len(trace_steps),
+                        "position": len(ids),
+                        "kind": "model",
+                        "segment": step_segment,
+                        "chosen_id": next_id,
+                        "chosen_token": chosen_raw,
+                        "chosen_display": chosen_disp,
+                        "chosen_prob": round(float(max_prob.item()), 6),
+                        "entropy": round(entropy, 4),
+                        "other_prob": round(max(0.0, 1.0 - top_sum), 6),
+                        "top_k": top_candidates,
+                    }
+                )
+
             ids.append(next_id)
             probs.append(float(max_prob.item()))
             if next_id in stop_ids:
                 break
 
-        return ids, probs
+        return ids, probs, trace_steps, current_segment
 
     @torch.no_grad()
     def predict(
         self,
         prompt: str,
         return_attn: bool = False,
+        return_token_trace: bool = True,
+        top_k: int = 5,
         max_tool_steps: int = 3,
         version: Optional[str] = None,
     ) -> dict:
@@ -199,6 +291,7 @@ class ModelService:
             entry = self._load_version_into_cache(target_version)
             model = entry["model"]
             tokenizer = entry["tokenizer"]
+            architecture = dict(entry["architecture"])
             scaler = self.telemetry_scaler
 
         t0 = time.perf_counter()
@@ -206,12 +299,33 @@ class ModelService:
         if len(ids) >= model.max_seq_len - 4:
             ids = ids[: model.max_seq_len - 4]
 
+        prompt_tokens: Optional[List[dict]] = None
+        if return_token_trace:
+            prompt_tokens = []
+            for tid in ids:
+                raw_tok, disp_tok = _decode_single_token(tokenizer, int(tid))
+                prompt_tokens.append(
+                    {"token_id": int(tid), "token": raw_tok, "display": disp_tok}
+                )
+
         steps: List[dict] = []
         generated_probs: List[float] = []
+        token_trace: List[dict] = []
+        current_segment = "other"
 
         for _ in range(max_tool_steps + 1):
-            ids, step_probs = self._generate_with_probs(model, ids)
+            ids, step_probs, seg_trace, current_segment = self._generate_with_probs(
+                model,
+                ids,
+                tokenizer=tokenizer,
+                collect_trace=return_token_trace,
+                top_k=top_k,
+                step_offset=len(token_trace),
+                initial_segment=current_segment,
+            )
             generated_probs.extend(step_probs)
+            if return_token_trace:
+                token_trace.extend(seg_trace)
 
             if not ids or ids[-1] == EOS_ID or len(ids) >= model.max_seq_len:
                 break
@@ -228,9 +342,32 @@ class ModelService:
                 ok, obs = execute_tool_call(call_str)
                 steps.append({"call": call_str, "obs": obs, "ok": ok})
                 obs_ids = tokenizer.encode(f"<obs>{obs}</obs>").ids
+                obs_start_pos = len(ids)
                 ids.extend(obs_ids)
                 if len(ids) >= model.max_seq_len:
+                    allowed = max(0, model.max_seq_len - obs_start_pos)
+                    obs_ids = obs_ids[:allowed]
                     ids = ids[: model.max_seq_len]
+                if return_token_trace:
+                    injected = []
+                    for tid in obs_ids:
+                        raw_tok, disp_tok = _decode_single_token(tokenizer, int(tid))
+                        injected.append(
+                            {"token_id": int(tid), "token": raw_tok, "display": disp_tok}
+                        )
+                    token_trace.append(
+                        {
+                            "step_index": len(token_trace),
+                            "position": obs_start_pos,
+                            "kind": "tool_injection",
+                            "segment": "obs",
+                            "tool_call": call_str,
+                            "tool_obs": obs,
+                            "tool_ok": ok,
+                            "injected_tokens": injected,
+                        }
+                    )
+                if len(ids) >= model.max_seq_len:
                     break
             else:
                 break
@@ -278,6 +415,7 @@ class ModelService:
         return {
             "prompt": clean_prompt,
             "model_version": target_version,
+            "architecture": architecture,
             "predicted_category": predicted_category,
             "steps": steps,
             "final_answer": final_answer,
@@ -288,6 +426,8 @@ class ModelService:
             "raw_text": raw_text,
             "tokens": tokens,
             "attention_matrix": attention_matrix,
+            "prompt_tokens": prompt_tokens,
+            "token_trace": token_trace if return_token_trace else None,
         }
 
 

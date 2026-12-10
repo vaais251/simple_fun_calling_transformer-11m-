@@ -13,10 +13,45 @@ export interface ToolStep {
   ok: boolean;
 }
 
+export interface TokenInfo {
+  token_id: number;
+  token: string;
+  display: string;
+}
+
+export interface TopKCandidate {
+  rank: number;
+  token_id: number;
+  token: string;
+  display: string;
+  prob: number;
+  logit: number;
+  selected: boolean;
+}
+
+export interface TokenTraceStep {
+  step_index: number;
+  position: number;
+  kind: "model" | "tool_injection";
+  segment: string;
+  chosen_id?: number | null;
+  chosen_token?: string | null;
+  chosen_display?: string | null;
+  chosen_prob?: number | null;
+  entropy?: number | null;
+  other_prob?: number | null;
+  top_k?: TopKCandidate[] | null;
+  tool_call?: string | null;
+  tool_obs?: string | null;
+  tool_ok?: boolean | null;
+  injected_tokens?: TokenInfo[] | null;
+}
+
 export interface PredictResponse {
   id: string;
   prompt: string;
   model_version: string;
+  architecture?: Record<string, number> | null;
   predicted_category: string;
   steps: ToolStep[];
   final_answer: string;
@@ -27,8 +62,28 @@ export interface PredictResponse {
   raw_text: string;
   tokens?: string[] | null;
   attention_matrix?: number[][][] | null;
+  prompt_tokens?: TokenInfo[] | null;
+  token_trace?: TokenTraceStep[] | null;
   user_verdict?: "true" | "false" | null;
   created_at: string;
+}
+
+export interface VisualizeResponse {
+  prompt: string;
+  model_version: string;
+  architecture?: Record<string, number> | null;
+  predicted_category: string;
+  steps: ToolStep[];
+  final_answer: string;
+  confidence: number;
+  ood_flag: boolean;
+  ood_zscore: number;
+  latency_ms: number;
+  raw_text: string;
+  tokens?: string[] | null;
+  attention_matrix?: number[][][] | null;
+  prompt_tokens: TokenInfo[];
+  token_trace: TokenTraceStep[];
 }
 
 export interface PredictionRecord {

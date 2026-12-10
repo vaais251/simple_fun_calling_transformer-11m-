@@ -2,6 +2,7 @@
 .env
 backend/.env
 frontend/.env.local
+finagent_share_pack.zip
 
 # Python & Environments
 .venv/

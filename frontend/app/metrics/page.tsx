@@ -23,13 +23,13 @@ import { getModelDisplayName, MODEL_LIST } from "@/lib/models";
 import type { MetricsApiResponse, RocPoint } from "@/lib/types";
 
 const CLASS_COLORS: Record<string, string> = {
-  calc: "#34d399",
-  compound_interest: "#38bdf8",
-  lookup_price: "#a78bfa",
-  multi_step: "#f59e0b",
-  no_tool: "#fb7185",
-  pct_change: "#2dd4bf",
-  stats: "#f472b6",
+  calc: "#059669",
+  compound_interest: "#0284c7",
+  lookup_price: "#7c3aed",
+  multi_step: "#d97706",
+  no_tool: "#e11d48",
+  pct_change: "#0d9488",
+  stats: "#db2777",
 };
 
 function interpolateTpr(points: RocPoint[], targetFpr: number): number {
@@ -132,19 +132,19 @@ export default function MetricsPage() {
 
   return (
     <div className="space-y-8 pb-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
             Live Evaluation Analytics (CSR · MongoDB)
           </span>
-          <h1 className="mt-1 text-3xl font-bold text-white">Model Metrics &amp; Diagnostics</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="mt-1 text-3xl font-bold text-slate-900">Model Metrics &amp; Diagnostics</h1>
+          <p className="mt-1 text-sm text-slate-600">
             Interactive Confusion Matrix, One-vs-Rest ROC curves, per-class F1 breakdown, and
             training loss curves persisted in MongoDB.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 p-1">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
           {MODEL_LIST.map((m) => (
             <button
               key={m.version}
@@ -152,8 +152,8 @@ export default function MetricsPage() {
               onClick={() => setSelectedVersion(m.version)}
               className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                 selectedVersion === m.version
-                  ? "bg-emerald-500 text-slate-950"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               {m.name}
@@ -169,35 +169,35 @@ export default function MetricsPage() {
       ) : payload ? (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-2xl border border-emerald-500/35 bg-emerald-950/20 p-4">
-              <p className="text-xs text-slate-400">Unseen Answer Acc (3k)</p>
-              <p className="mt-1.5 text-2xl font-bold text-emerald-300">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
+              <p className="text-xs text-slate-600">Unseen Answer Acc (3k)</p>
+              <p className="mt-1.5 text-2xl font-bold text-emerald-700">
                 {payload.metrics.benchmark_3000.overall.answer_acc.toFixed(2)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-xs text-slate-400">Tool Selection Acc</p>
-              <p className="mt-1.5 text-2xl font-bold text-white">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs text-slate-500">Tool Selection Acc</p>
+              <p className="mt-1.5 text-2xl font-bold text-slate-900">
                 {payload.metrics.benchmark_3000.overall.tool_selection_acc.toFixed(2)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-xs text-slate-400">Exact Call Acc</p>
-              <p className="mt-1.5 text-2xl font-bold text-white">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs text-slate-500">Exact Call Acc</p>
+              <p className="mt-1.5 text-2xl font-bold text-slate-900">
                 {payload.metrics.benchmark_3000.overall.exact_call_acc.toFixed(2)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-xs text-slate-400">Syntax Validity</p>
-              <p className="mt-1.5 text-2xl font-bold text-cyan-300">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs text-slate-500">Syntax Validity</p>
+              <p className="mt-1.5 text-2xl font-bold text-sky-700">
                 {payload.metrics.benchmark_3000.overall.syntax_validity.toFixed(2)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-xs text-slate-400">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs text-slate-500">
                 Macro F1 ({payload.metrics.eval_sample_size} rows)
               </p>
-              <p className="mt-1.5 text-2xl font-bold text-indigo-300">
+              <p className="mt-1.5 text-2xl font-bold text-indigo-700">
                 {(payload.metrics.classification_metrics.f1_macro * 100).toFixed(2)}%
               </p>
             </div>
@@ -209,12 +209,12 @@ export default function MetricsPage() {
               title="Classification Metrics"
               description="7-class tool-routing Accuracy, Precision, Recall, and F1-Score (%)"
               action={
-                <div className="flex rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+                <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setBarView("overall")}
                     className={`rounded-md px-2.5 py-1 font-medium ${
-                      barView === "overall" ? "bg-emerald-500 text-slate-950" : "text-slate-400"
+                      barView === "overall" ? "bg-emerald-600 text-white" : "text-slate-600"
                     }`}
                   >
                     Overall
@@ -223,7 +223,7 @@ export default function MetricsPage() {
                     type="button"
                     onClick={() => setBarView("per_class")}
                     className={`rounded-md px-2.5 py-1 font-medium ${
-                      barView === "per_class" ? "bg-emerald-500 text-slate-950" : "text-slate-400"
+                      barView === "per_class" ? "bg-emerald-600 text-white" : "text-slate-600"
                     }`}
                   >
                     Per-Class
@@ -234,31 +234,32 @@ export default function MetricsPage() {
               <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={barData} margin={{ top: 10, right: 16, left: -10, bottom: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#94a3b8", fontSize: 11 }}
+                      tick={{ fill: "#475569", fontSize: 11 }}
                       interval={0}
                       angle={barView === "per_class" ? -20 : 0}
                       textAnchor={barView === "per_class" ? "end" : "middle"}
                     />
-                    <YAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                    <YAxis domain={[0, 100]} tick={{ fill: "#475569", fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
+                        backgroundColor: "#ffffff",
+                        borderColor: "#e2e8f0",
                         borderRadius: "10px",
                         fontSize: "12px",
+                        color: "#0f172a",
                       }}
                     />
                     {barView === "overall" ? (
-                      <Bar dataKey="score" name="Score (%)" fill="#10b981" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="score" name="Score (%)" fill="#059669" radius={[6, 6, 0, 0]} />
                     ) : (
                       <>
                         <Legend wrapperStyle={{ fontSize: "11px" }} />
-                        <Bar dataKey="precision" name="Precision %" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="recall" name="Recall %" fill="#a78bfa" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="f1" name="F1 %" fill="#10b981" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="precision" name="Precision %" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="recall" name="Recall %" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="f1" name="F1 %" fill="#059669" radius={[4, 4, 0, 0]} />
                       </>
                     )}
                   </BarChart>
@@ -281,7 +282,7 @@ export default function MetricsPage() {
                       {payload.metrics.confusion_matrix.labels.map((lbl) => (
                         <th
                           key={`col-${lbl}`}
-                          className="p-1 font-mono text-[10px] font-medium text-slate-400"
+                          className="p-1 font-mono text-[10px] font-medium text-slate-500"
                         >
                           {lbl.slice(0, 7)}
                         </th>
@@ -293,7 +294,7 @@ export default function MetricsPage() {
                       const trueLabel = payload.metrics.confusion_matrix.labels[rIdx];
                       return (
                         <tr key={`row-${trueLabel}`}>
-                          <td className="pr-2 text-left font-mono text-[10px] font-semibold text-slate-300">
+                          <td className="pr-2 text-left font-mono text-[10px] font-semibold text-slate-700">
                             {trueLabel}
                           </td>
                           {row.map((val, cIdx) => {
@@ -301,16 +302,22 @@ export default function MetricsPage() {
                             const isDiag = rIdx === cIdx;
                             const bg =
                               val === 0
-                                ? "rgba(15, 23, 42, 0.7)"
+                                ? "#f1f5f9"
                                 : isDiag
-                                  ? `rgba(16, 185, 129, ${(0.2 + intensity * 0.75).toFixed(2)})`
-                                  : `rgba(244, 63, 94, ${(0.2 + intensity * 0.7).toFixed(2)})`;
+                                  ? `rgba(5, 150, 105, ${(0.22 + intensity * 0.75).toFixed(2)})`
+                                  : `rgba(225, 29, 72, ${(0.22 + intensity * 0.7).toFixed(2)})`;
+                            const textClass =
+                              val === 0
+                                ? "text-slate-400"
+                                : intensity > 0.35
+                                  ? "text-white"
+                                  : "text-slate-900";
                             return (
                               <td
                                 key={`cell-${rIdx}-${cIdx}`}
                                 style={{ backgroundColor: bg }}
                                 title={`True: ${trueLabel}, Pred: ${payload.metrics.confusion_matrix.labels[cIdx]} -> ${val}`}
-                                className="rounded-md py-2 font-mono font-semibold text-white"
+                                className={`rounded-md py-2 font-mono font-semibold ${textClass}`}
                               >
                                 {val}
                               </td>
@@ -332,25 +339,26 @@ export default function MetricsPage() {
               <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={rocSeries} margin={{ top: 10, right: 16, left: -10, bottom: 10 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis
                       dataKey="fpr"
                       type="number"
                       domain={[0, 1]}
-                      tick={{ fill: "#94a3b8", fontSize: 11 }}
+                      tick={{ fill: "#475569", fontSize: 11 }}
                       label={{ value: "False Positive Rate", position: "insideBottom", offset: -4, fill: "#64748b", fontSize: 11 }}
                     />
                     <YAxis
                       domain={[0, 1]}
-                      tick={{ fill: "#94a3b8", fontSize: 11 }}
+                      tick={{ fill: "#475569", fontSize: 11 }}
                       label={{ value: "TPR", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 11 }}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
+                        backgroundColor: "#ffffff",
+                        borderColor: "#e2e8f0",
                         borderRadius: "10px",
                         fontSize: "11px",
+                        color: "#0f172a",
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: "11px" }} />
@@ -359,7 +367,7 @@ export default function MetricsPage() {
                         { x: 0, y: 0 },
                         { x: 1, y: 1 },
                       ]}
-                      stroke="#475569"
+                      stroke="#94a3b8"
                       strokeDasharray="4 4"
                     />
                     {Object.entries(payload.metrics.roc_curves.classes).map(([cat, entry]) => (
@@ -368,7 +376,7 @@ export default function MetricsPage() {
                         type="monotone"
                         dataKey={cat}
                         name={`${cat} (AUC ${entry.auc.toFixed(3)})`}
-                        stroke={CLASS_COLORS[cat] || "#34d399"}
+                        stroke={CLASS_COLORS[cat] || "#059669"}
                         strokeWidth={2}
                         dot={false}
                       />
@@ -389,15 +397,16 @@ export default function MetricsPage() {
                     data={payload.metrics.training_history}
                     margin={{ top: 10, right: 16, left: -10, bottom: 10 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="epoch" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="epoch" tick={{ fill: "#475569", fontSize: 11 }} />
+                    <YAxis tick={{ fill: "#475569", fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
+                        backgroundColor: "#ffffff",
+                        borderColor: "#e2e8f0",
                         borderRadius: "10px",
                         fontSize: "12px",
+                        color: "#0f172a",
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: "11px" }} />
@@ -405,7 +414,7 @@ export default function MetricsPage() {
                       type="monotone"
                       dataKey="train_loss"
                       name="Train Loss"
-                      stroke="#38bdf8"
+                      stroke="#0284c7"
                       strokeWidth={2.2}
                       dot={{ r: 3 }}
                     />
@@ -413,7 +422,7 @@ export default function MetricsPage() {
                       type="monotone"
                       dataKey="val_loss"
                       name="Validation Loss"
-                      stroke="#10b981"
+                      stroke="#059669"
                       strokeWidth={2.2}
                       dot={{ r: 3 }}
                     />
@@ -428,38 +437,38 @@ export default function MetricsPage() {
               title="Stage 2 Data Cleaning Telemetry"
               subtitle="Live summary loaded from data/processed/cleaning_summary.json"
             >
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <p className="text-slate-400">Rows Before → After</p>
-                  <p className="mt-1 font-mono text-base font-bold text-white">
+              <div className="grid gap-4 text-xs sm:grid-cols-2 lg:grid-cols-5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-slate-500">Rows Before → After</p>
+                  <p className="mt-1 font-mono text-base font-bold text-slate-900">
                     {payload.cleaning_summary.before_total.toLocaleString()} →{" "}
-                    <span className="text-emerald-400">
+                    <span className="text-emerald-700">
                       {payload.cleaning_summary.after_total.toLocaleString()}
                     </span>
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <p className="text-slate-400">Duplicates Removed</p>
-                  <p className="mt-1 font-mono text-base font-bold text-cyan-300">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-slate-500">Duplicates Removed</p>
+                  <p className="mt-1 font-mono text-base font-bold text-sky-700">
                     {payload.cleaning_summary.duplicates_removed.toLocaleString()}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <p className="text-slate-400">IQR Outliers Removed</p>
-                  <p className="mt-1 font-mono text-base font-bold text-amber-300">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-slate-500">IQR Outliers Removed</p>
+                  <p className="mt-1 font-mono text-base font-bold text-amber-700">
                     {payload.cleaning_summary.outliers_removed.toLocaleString()}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <p className="text-slate-400">IQR char_len Bounds</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-slate-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-slate-500">IQR char_len Bounds</p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-slate-800">
                     [{payload.cleaning_summary.iqr_bounds.char_len?.low},{" "}
                     {payload.cleaning_summary.iqr_bounds.char_len?.high}]
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <p className="text-slate-400">IQR token_len Bounds</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-slate-200">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <p className="text-slate-500">IQR token_len Bounds</p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-slate-800">
                     [{payload.cleaning_summary.iqr_bounds.token_len?.low},{" "}
                     {payload.cleaning_summary.iqr_bounds.token_len?.high}]
                   </p>
